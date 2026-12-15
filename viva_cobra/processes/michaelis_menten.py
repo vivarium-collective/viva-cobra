@@ -146,9 +146,11 @@ class MichaelisMentenUptakeProcess(Process):
 
     config_schema = {
         "resources": "list[string]",
-        # Carried as `schema` (arbitrary nested value) so the {resource: [Km, Vmax]}
-        # map passes through un-typed, as CRM_FBA does for its CRM params.
-        "kinetic_params": "schema",
+        # {resource: [Km, Vmax]} — a map from resource name to a two-float list.
+        # Typed (rather than an opaque `schema` passthrough) so the shape is
+        # visible on the class; initialize() still validates the exact [Km, Vmax]
+        # pair-ness and non-negativity via kinetic_table().
+        "kinetic_params": "map[list[float]]",
     }
 
     def initialize(self, config):
