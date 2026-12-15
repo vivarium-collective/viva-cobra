@@ -357,7 +357,10 @@ class DynamicFBAProcess(Process):
         "   Δbiomass = μ·biomass·Δt;   Δsubstrateₐ = vₐ·biomass·Δt."
     )
 
-    config_schema = {**FBAStep.config_schema, "kinetic_params": "schema"}
+    # kinetic_params: {resource: [Km, Vmax]} — typed as a map of two-float lists
+    # (not an opaque `schema` passthrough) so the shape is visible; initialize()
+    # still validates the exact pair-ness via kinetic_table().
+    config_schema = {**FBAStep.config_schema, "kinetic_params": "map[list[float]]"}
 
     def initialize(self, config):
         self.substrate_rxns: Dict[str, str] = dict(config["substrate_update_reactions"])
